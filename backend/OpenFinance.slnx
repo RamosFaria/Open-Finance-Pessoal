@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenFinance.Api/OpenFinance.Api.csproj" />
+    <Project Path="src/OpenFinance.AppHost/OpenFinance.AppHost.csproj" />
+    <Project Path="src/OpenFinance.ServiceDefaults/OpenFinance.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenFinance.Api.Tests/OpenFinance.Api.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+
+# Segredos e dados pessoais: nunca versionar
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.local.json
+
+# Banco local (SQLite) com dados financeiros
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Node / Vite
+node_modules/
+dist/
+.expo/
+
+# Aspire local
+.aspire/
+aspire.config.json

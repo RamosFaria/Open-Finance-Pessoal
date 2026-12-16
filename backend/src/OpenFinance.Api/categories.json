@@ -1,0 +1,124 @@
+{
+  "rules": [
+    {
+      "category": "Transferências",
+      "excludeFromTotals": true,
+      "keywords": [
+        "pagamento de fatura",
+        "pgto fatura",
+        "pagamento fatura",
+        "pagamento cartao",
+        "transferencia entre contas",
+        "pix mesma titularidade"
+      ]
+    },
+    {
+      "category": "Investimentos",
+      "excludeFromTotals": true,
+      "keywords": [
+        "aplicacao",
+        "resgate",
+        "investimento",
+        "cdb",
+        "rdb",
+        "lci",
+        "lca",
+        "tesouro direto",
+        "tesouro selic",
+        "caixinha",
+        "cofrinho",
+        "poupanca",
+        "fundo de investimento",
+        "corretora",
+        "nuinvest",
+        "inter invest",
+        "xp investimentos",
+        "btg pactual"
+      ]
+    },
+    {
+      "category": "Assinaturas",
+      "keywords": [
+        "netflix",
+        "spotify",
+        "amazon prime",
+        "youtube",
+        "icloud",
+        "google one",
+        "chatgpt",
+        "openai",
+        "github"
+      ]
+    },
+    {
+      "category": "Compras",
+      "keywords": [
+        "mercado livre",
+        "mercadolivre",
+        "shopee",
+        "shein",
+        "aliexpress",
+        "magazine",
+        "amazon"
+      ]
+    },
+    {
+      "category": "Alimentação",
+      "keywords": [
+        "ifood",
+        "rappi",
+        "restaurante",
+        "padaria",
+        "supermercado",
+        "mercado",
+        "hortifruti",
+        "lanchonete",
+        "pizza",
+        "burger",
+        "cafeteria",
+        "cafe"
+      ]
+    },
+    {
+      "category": "Transporte",
+      "keywords": [
+        "uber",
+        "99app",
+        "99 pop",
+        "posto",
+        "combustivel",
+        "estacionamento",
+        "sptrans",
+        "pedagio"
+      ]
+    },
+    {
+      "category": "Saúde",
+      "keywords": [
+        "farmacia",
+        "drogaria",
+        "hospital",
+        "clinica",
+        "laboratorio",
+        "unimed"
+      ]
+    },
+    {
+      "category": "Moradia",
+      "keywords": [
+        "aluguel",
+        "condominio",
+        "enel",
+        "sabesp",
+        "comgas"
+      ]
+    },
+    {
+      "category": "Salário",
+      "keywords": [
+        "salario",
+        "pro labore"
+      ]
+    }
+  ]
+}

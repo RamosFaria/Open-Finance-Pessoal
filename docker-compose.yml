@@ -1,0 +1,34 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      # Publicada SOMENTE em 127.0.0.1 no host (nunca exposta na rede local).
+      - "127.0.0.1:5106:5106"
+    environment:
+      DataProvider: "${DataProvider:-Fake}"
+      ConnectionStrings__Default: "Data Source=/data/openfinance.db"
+      Pluggy__ClientId: "${Pluggy__ClientId:-}"
+      Pluggy__ClientSecret: "${Pluggy__ClientSecret:-}"
+      Pluggy__ItemIds__0: "${Pluggy__ItemIds__0:-}"
+      Pluggy__ItemIds__1: "${Pluggy__ItemIds__1:-}"
+    volumes:
+      - openfinance_data:/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        VITE_API_URL: "http://127.0.0.1:5106"
+    ports:
+      # Publicada SOMENTE em 127.0.0.1 no host.
+      - "127.0.0.1:5173:8080"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  openfinance_data:

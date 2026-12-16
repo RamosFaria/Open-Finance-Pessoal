@@ -1,0 +1,29 @@
+# Controle de versão e IDE
+.git
+.gitignore
+.vs
+.vscode
+.idea
+*.user
+
+# Segredos e arquivos locais (NUNCA entram na imagem)
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.local.json
+
+# Bancos SQLite locais (NUNCA entram na imagem)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Artefatos de build e dependências locais
+**/bin
+**/obj
+**/node_modules
+**/dist
+.expo
+app
+start.ps1
