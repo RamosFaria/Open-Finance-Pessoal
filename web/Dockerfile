@@ -1,5 +1,5 @@
 # Stage 1: build de produção do site React (Vite + TypeScript)
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 COPY web/package.json web/package-lock.json ./
