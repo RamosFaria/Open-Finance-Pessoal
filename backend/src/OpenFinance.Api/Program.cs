@@ -9,6 +9,8 @@ using OpenFinance.Api.Pluggy;
 using OpenFinance.Api.Providers;
 using OpenFinance.Api.Services;
 
+LocalConfiguration.ApplyToEnvironment();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // OpenTelemetry (logs, traces e métricas), health checks e descoberta de serviços do Aspire.
@@ -17,10 +19,7 @@ builder.AddServiceDefaults();
 // Fora de container, escuta SOMENTE em 127.0.0.1:5106 (nunca em 0.0.0.0).
 // Dentro de container Docker, escuta na interface interna do container e o docker-compose.yml
 // publica a porta exclusivamente em 127.0.0.1 no host.
-var runningInContainer = string.Equals(
-    Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"),
-    "true",
-    StringComparison.OrdinalIgnoreCase);
+var runningInContainer = LocalPaths.IsRunningInContainer();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -28,16 +27,21 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var pluggySnapshot = builder.Configuration.GetSection(PluggyOptions.SectionName).Get<PluggyOptions>() ?? new PluggyOptions();
-var providerMode = DataProviderSelection.Resolve(builder.Configuration["DataProvider"], pluggySnapshot);
+var providerMode = DataProviderSelection.Resolve(
+    builder.Configuration["DATA_PROVIDER"] ?? builder.Configuration["DataProvider"],
+    pluggySnapshot);
 
 var pluggyOptionsBuilder = builder.Services.AddOptions<PluggyOptions>()
     .Bind(builder.Configuration.GetSection(PluggyOptions.SectionName));
 
-// Só exige credenciais da Pluggy na inicialização quando o modo ativo for Pluggy.
+// Só exige credenciais e itemIds na inicialização quando o modo ativo for Pluggy.
 if (providerMode == DataProviderMode.Pluggy)
 {
     pluggyOptionsBuilder
         .ValidateDataAnnotations()
+        .Validate(
+            options => options.ItemIds.Any(id => !string.IsNullOrWhiteSpace(id)),
+            "Configure ITEM_IDS com pelo menos um itemId da sua conta Pluggy.")
         .ValidateOnStart();
 }
 
@@ -54,18 +58,16 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Banco separado para o modo demo (openfinance-demo.db) para nunca misturar com dados reais.
-var defaultDbFile = providerMode == DataProviderMode.Fake
-    ? DatabasePath.DemoFileName
-    : DatabasePath.FileName;
-
 var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? DatabasePath.ConnectionString(builder.Environment.ContentRootPath, defaultDbFile);
+    ?? DatabasePath.ResolveConnectionString(
+        builder.Configuration,
+        builder.Environment.ContentRootPath,
+        demo: providerMode == DataProviderMode.Fake);
 
 builder.Services.AddDbContext<OpenFinanceDbContext>(options =>
     options.UseSqlite(connectionString));
 
-var rulesPath = Path.Combine(builder.Environment.ContentRootPath, "categories.json");
+var rulesPath = LocalPaths.ResolveCategoriesPath(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Services.AddSingleton<ICategoryRulesProvider>(_ => new FileCategoryRulesProvider(rulesPath));
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -130,7 +132,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-app.Logger.LogInformation("Provedor de dados ativo: {Provider} (banco: {DbFile}).", providerMode, defaultDbFile);
+app.Logger.LogInformation("Provedor de dados ativo: {Provider}. Categorias: {RulesPath}.", providerMode, rulesPath);
 
 app.UseCors(LocalWebCorsPolicy);
 

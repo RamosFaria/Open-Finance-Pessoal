@@ -69,6 +69,25 @@ public class CategoryRulesTests
     }
 
     [Fact]
+    public void FromJson_UsesConfiguredPluggyMapAndFallback()
+    {
+        var rules = TestRulesFor("""
+            {
+              "fallbackCategory": "Sem categoria",
+              "pluggyCategoryMap": [
+                { "pluggyCategory": "Investments", "category": "Investimentos", "excludeFromTotals": true }
+              ],
+              "rules": [ { "category": "Saúde", "keywords": ["farmacia"] } ]
+            }
+            """);
+
+        var mapped = rules.Categorize("Aplicacao CDB", "Investments");
+        Assert.Equal("Investimentos", mapped.Category);
+        Assert.True(mapped.ExcludeFromTotals);
+        Assert.Equal("Sem categoria", rules.Categorize("xyz", null).Category);
+    }
+
+    [Fact]
     public void FromJson_RejectsRuleWithoutCategory()
     {
         Assert.Throws<InvalidDataException>(() =>

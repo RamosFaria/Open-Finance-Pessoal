@@ -1,0 +1,28 @@
+name: Pedido de melhoria
+description: Sugira uma melhoria. Nunca cole dados ou credenciais reais.
+title: "[melhoria] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Nunca cole** credenciais, itemIds, extratos ou prints com dados reais.
+  - type: checkboxes
+    id: no-secrets
+    attributes:
+      label: Confirmação
+      options:
+        - label: Confirmo que este pedido não contém credenciais nem dados financeiros reais.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema ou necessidade
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solução desejada
+    validations:
+      required: true

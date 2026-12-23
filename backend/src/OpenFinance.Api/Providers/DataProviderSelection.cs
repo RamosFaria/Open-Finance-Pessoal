@@ -10,18 +10,14 @@ public enum DataProviderMode
 
 public static class DataProviderSelection
 {
-    // Escolhe o provedor por configuração (DataProvider=Fake|Pluggy).
-    // Quando não especificado, usa Pluggy se houver credenciais configuradas, ou Fake como padrão.
+    // Escolhe o provedor por configuração (DATA_PROVIDER / DataProvider = Fake|Pluggy).
+    // Sem valor explícito, o padrão é Fake — mesmo que existam credenciais no ambiente.
     public static DataProviderMode Resolve(string? configuredProvider, PluggyOptions pluggy)
     {
-        if (string.IsNullOrWhiteSpace(configuredProvider))
-        {
-            var hasCredentials = !string.IsNullOrWhiteSpace(pluggy.ClientId)
-                && !string.IsNullOrWhiteSpace(pluggy.ClientSecret);
-            return hasCredentials ? DataProviderMode.Pluggy : DataProviderMode.Fake;
-        }
+        _ = pluggy;
 
-        if (string.Equals(configuredProvider.Trim(), "Fake", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(configuredProvider)
+            || string.Equals(configuredProvider.Trim(), "Fake", StringComparison.OrdinalIgnoreCase))
         {
             return DataProviderMode.Fake;
         }
@@ -32,6 +28,6 @@ public static class DataProviderSelection
         }
 
         throw new InvalidOperationException(
-            $"Valor inválido para 'DataProvider': '{configuredProvider}'. Use 'Fake' ou 'Pluggy'.");
+            $"Valor inválido para 'DATA_PROVIDER': '{configuredProvider}'. Use 'Fake' ou 'Pluggy'.");
     }
 }

@@ -9,24 +9,36 @@ public sealed record Categorization(string Category, bool ExcludeFromTotals);
 
 public sealed record CategoryInfo(string Name, bool ExcludeFromTotals);
 
-// Regras de categorização por palavra-chave, carregadas de categories.json.
-// A primeira regra que casar com a descrição vence. Sem casamento, usa a categoria da Pluggy (se houver) ou "Outros".
+// Regras de categorização por palavra-chave, carregadas do JSON em config/categories.json.
+// A primeira regra que casar com a descrição vence. Sem casamento, usa o mapa da categoria da Pluggy
+// (se houver) ou a categoria de fallback configurada no arquivo.
 public sealed class CategoryRules
 {
-    public const string Fallback = "Outros";
+    public const string DefaultFallback = "Outros";
 
     private readonly IReadOnlyList<CompiledRule> _rules;
+    private readonly IReadOnlyDictionary<string, Categorization> _pluggyCategoryMap;
+    private readonly string _fallback;
 
-    private CategoryRules(IReadOnlyList<CompiledRule> rules)
+    private CategoryRules(
+        IReadOnlyList<CompiledRule> rules,
+        IReadOnlyDictionary<string, Categorization> pluggyCategoryMap,
+        string fallback)
     {
         _rules = rules;
+        _pluggyCategoryMap = pluggyCategoryMap;
+        _fallback = fallback;
     }
 
-    public static CategoryRules Empty { get; } = new CategoryRules([]);
+    public static CategoryRules Empty { get; } = new(
+        [],
+        new Dictionary<string, Categorization>(StringComparer.OrdinalIgnoreCase),
+        DefaultFallback);
 
     public IReadOnlyList<CategoryInfo> Categories =>
         _rules.Select(r => new CategoryInfo(r.Category, r.ExcludeFromTotals))
-            .Append(new CategoryInfo(Fallback, false))
+            .Concat(_pluggyCategoryMap.Values.Select(v => new CategoryInfo(v.Category, v.ExcludeFromTotals)))
+            .Append(new CategoryInfo(_fallback, false))
             .DistinctBy(c => c.Name)
             .ToList();
 
@@ -39,7 +51,7 @@ public sealed class CategoryRules
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException("categories.json inválido: JSON mal formado.", ex);
+            throw new InvalidDataException("Arquivo de categorias inválido: JSON mal formado.", ex);
         }
 
         var compiled = new List<CompiledRule>();
@@ -47,7 +59,7 @@ public sealed class CategoryRules
         {
             if (string.IsNullOrWhiteSpace(rule.Category))
             {
-                throw new InvalidDataException("Existe uma regra sem 'category' em categories.json.");
+                throw new InvalidDataException("Existe uma regra sem 'category' no arquivo de categorias.");
             }
 
             var keywords = (rule.Keywords ?? [])
@@ -64,7 +76,22 @@ public sealed class CategoryRules
             compiled.Add(new CompiledRule(rule.Category.Trim(), rule.ExcludeFromTotals, keywords));
         }
 
-        return new CategoryRules(compiled);
+        var map = new Dictionary<string, Categorization>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in file?.PluggyCategoryMap ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(entry.PluggyCategory) || string.IsNullOrWhiteSpace(entry.Category))
+            {
+                throw new InvalidDataException("Cada item de 'pluggyCategoryMap' precisa de 'pluggyCategory' e 'category'.");
+            }
+
+            map[entry.PluggyCategory.Trim()] = new Categorization(entry.Category.Trim(), entry.ExcludeFromTotals);
+        }
+
+        var fallback = string.IsNullOrWhiteSpace(file?.FallbackCategory)
+            ? DefaultFallback
+            : file!.FallbackCategory.Trim();
+
+        return new CategoryRules(compiled, map, fallback);
     }
 
     public Categorization Categorize(string? description, string? pluggyCategory)
@@ -82,21 +109,15 @@ public sealed class CategoryRules
         if (!string.IsNullOrWhiteSpace(pluggyCategory))
         {
             var trimmed = pluggyCategory.Trim();
-            if (string.Equals(trimmed, "Investments", StringComparison.OrdinalIgnoreCase))
+            if (_pluggyCategoryMap.TryGetValue(trimmed, out var mapped))
             {
-                return new Categorization("Investimentos", ExcludeFromTotals: true);
-            }
-
-            if (string.Equals(trimmed, "Same person transfer", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(trimmed, "Credit card payment", StringComparison.OrdinalIgnoreCase))
-            {
-                return new Categorization("Transferências", ExcludeFromTotals: true);
+                return mapped;
             }
 
             return new Categorization(trimmed, false);
         }
 
-        return new Categorization(Fallback, false);
+        return new Categorization(_fallback, false);
     }
 
     // Minúsculas, sem acentos e com espaços simples. Assim "PADARIA do Zé" casa com "padaria".
@@ -124,7 +145,16 @@ public sealed class CategoryRules
 
     public sealed class RulesFile
     {
+        public string? FallbackCategory { get; set; }
+        public List<PluggyCategoryMapItem>? PluggyCategoryMap { get; set; }
         public List<RuleItem>? Rules { get; set; }
+    }
+
+    public sealed class PluggyCategoryMapItem
+    {
+        public string? PluggyCategory { get; set; }
+        public string? Category { get; set; }
+        public bool ExcludeFromTotals { get; set; }
     }
 
     public sealed class RuleItem

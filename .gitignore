@@ -5,14 +5,16 @@ obj/
 TestResults/
 *.user
 
-# Segredos e dados pessoais: nunca versionar
+# Segredos e configuração local: nunca versionar
 .env
 .env.*
 !.env.example
 appsettings.Local.json
 appsettings.*.local.json
 
-# Banco local (SQLite) com dados financeiros
+# Dados financeiros locais (SQLite) e pasta de volume
+data/*
+!data/.gitkeep
 *.db
 *.db-shm
 *.db-wal
@@ -27,3 +29,10 @@ dist/
 # Aspire local
 .aspire/
 aspire.config.json
+
+# Relatórios de varredura de segredos
+gitleaks-report.json
+.gitleaks-report.json
+
+# Ferramentas locais do editor
+.idea/

@@ -1,0 +1,47 @@
+name: Relato de bug
+description: Informe um problema do projeto. Nunca cole dados ou credenciais reais.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Nunca cole** CLIENT_ID, CLIENT_SECRET, itemId, apiKey, senha de banco, extrato, CPF, número de conta ou print com dados reais.
+        Use o modo Fake ou valores fictícios. Se um dado real vazou, troque a credencial e descreva o ocorrido sem repetir o segredo.
+  - type: checkboxes
+    id: no-secrets
+    attributes:
+      label: Confirmação
+      options:
+        - label: Confirmo que este relato não contém credenciais, itemIds reais nem dados financeiros reais.
+          required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Como você está rodando
+      options:
+        - Docker Compose
+        - .NET Aspire
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: Descreva o comportamento observado e o esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Passos para reproduzir
+      description: Use o modo Fake sempre que possível.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (sem segredos)
+      description: Remova tokens, IDs de conexão e qualquer dado bancário antes de colar.
+      render: shell

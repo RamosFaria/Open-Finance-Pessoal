@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /backend/src/OpenFinance.Api
+    schedule:
+      interval: weekly
+  - package-ecosystem: nuget
+    directory: /backend/src/OpenFinance.AppHost
+    schedule:
+      interval: weekly
+  - package-ecosystem: nuget
+    directory: /backend/src/OpenFinance.ServiceDefaults
+    schedule:
+      interval: weekly
+  - package-ecosystem: nuget
+    directory: /backend/tests/OpenFinance.Api.Tests
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /web
+    schedule:
+      interval: weekly

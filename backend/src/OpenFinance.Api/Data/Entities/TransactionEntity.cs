@@ -21,7 +21,7 @@ public sealed class TransactionEntity
     // Categoria enviada pela Pluggy. Pode vir vazia.
     public string? Category { get; set; }
 
-    // Categoria definida pelas regras do backend (categories.json).
+    // Categoria definida pelas regras do backend (config/categories.json).
     public string? AppCategory { get; set; }
 
     // "expense" ou "income", pelo tipo da conta e pelo sinal do valor.

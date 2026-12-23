@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentação de segurança
+    url: https://github.com/RamosFaria/Open-Finance-Pessoal/blob/master/SECURITY.md
+    about: Como reportar vulnerabilidade sem colar credenciais ou extratos.

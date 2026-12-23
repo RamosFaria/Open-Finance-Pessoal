@@ -6,15 +6,21 @@ services:
     ports:
       # Publicada SOMENTE em 127.0.0.1 no host (nunca exposta na rede local).
       - "127.0.0.1:5106:5106"
+    user: "${DOCKER_UID:-1654}:${DOCKER_GID:-1654}"
     environment:
-      DataProvider: "${DataProvider:-Fake}"
-      ConnectionStrings__Default: "Data Source=/data/openfinance.db"
-      Pluggy__ClientId: "${Pluggy__ClientId:-}"
-      Pluggy__ClientSecret: "${Pluggy__ClientSecret:-}"
-      Pluggy__ItemIds__0: "${Pluggy__ItemIds__0:-}"
-      Pluggy__ItemIds__1: "${Pluggy__ItemIds__1:-}"
+      DATA_PROVIDER: "${DATA_PROVIDER:-Fake}"
+      DataProvider: "${DATA_PROVIDER:-Fake}"
+      CLIENT_ID: "${CLIENT_ID:-}"
+      CLIENT_SECRET: "${CLIENT_SECRET:-}"
+      ITEM_IDS: "${ITEM_IDS:-}"
+      PLUGGY_BASE_URL: "${PLUGGY_BASE_URL:-https://api.pluggy.ai}"
+      CATEGORIES_PATH: "/config/categories.json"
+      DATA_DIR: "/data"
     volumes:
-      - openfinance_data:/data
+      # Dados de cada pessoa: SQLite local, fora do Git.
+      - ./data:/data
+      # Regras de categorização editáveis, sem rebuild da imagem.
+      - ./config:/config:ro
     restart: unless-stopped
 
   web:
@@ -29,6 +35,3 @@ services:
     depends_on:
       - api
     restart: unless-stopped
-
-volumes:
-  openfinance_data:

@@ -9,10 +9,12 @@
 # Segredos e arquivos locais (NUNCA entram na imagem)
 .env
 .env.*
+!.env.example
 appsettings.Local.json
 appsettings.*.local.json
 
 # Bancos SQLite locais (NUNCA entram na imagem)
+data
 *.db
 *.db-shm
 *.db-wal
@@ -25,5 +27,3 @@ appsettings.*.local.json
 **/node_modules
 **/dist
 .expo
-app
-start.ps1

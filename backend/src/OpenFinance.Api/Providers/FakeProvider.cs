@@ -134,8 +134,8 @@ public sealed class FakeProvider(TimeProvider timeProvider, int seed = 2026) : I
             AddIfNotFuture(list, today, CheckingAccountId, month, 12, "Internet Fibra", -119.90m, "DEBIT", null, "net");
             AddIfNotFuture(list, today, CheckingAccountId, month, 15, "Pagamento de Fatura Cartão", -RoundMoney(1350m + rng.Next(0, 420)), "DEBIT", null, "fat");
             AddIfNotFuture(list, today, CheckingAccountId, month, 18, "PIX mesma titularidade", -600.00m, "DEBIT", null, "pix");
-            AddIfNotFuture(list, today, CheckingAccountId, month, 20, "SPTrans Bilhete Único", -120.00m, "DEBIT", null, "spt");
-            AddIfNotFuture(list, today, CheckingAccountId, month, 22, "Padaria Pão Quente", -RoundMoney(24m + rng.Next(0, 28)), "DEBIT", null, "pad");
+            AddIfNotFuture(list, today, CheckingAccountId, month, 20, "Transporte público", -120.00m, "DEBIT", null, "spt");
+            AddIfNotFuture(list, today, CheckingAccountId, month, 22, "Padaria Central", -RoundMoney(24m + rng.Next(0, 28)), "DEBIT", null, "pad");
         }
 
         return list;
@@ -162,17 +162,17 @@ public sealed class FakeProvider(TimeProvider timeProvider, int seed = 2026) : I
         // No padrão Pluggy, compras no cartão de crédito vêm com valor POSITIVO.
         var variablePurchases = new (string Desc, int Min, int Max, string Tag)[]
         {
-            ("Supermercado Extra", 180, 390, "sup1"),
-            ("iFood *Restaurante", 45, 110, "ifo1"),
-            ("Uber *Trip", 18, 46, "ube1"),
-            ("Farmácia Droga Raia", 35, 130, "far1"),
-            ("Mercado Livre *Compra", 75, 290, "mli1"),
+            ("Supermercado Central", 180, 390, "sup1"),
+            ("Delivery *Restaurante", 45, 110, "ifo1"),
+            ("Aplicativo de transporte", 18, 46, "ube1"),
+            ("Farmácia Central", 35, 130, "far1"),
+            ("Loja Online *Compra", 75, 290, "mli1"),
             ("Restaurante Sabor Caseiro", 42, 95, "res1"),
-            ("Posto Shell Combustível", 140, 230, "pos1"),
+            ("Posto Combustível", 140, 230, "pos1"),
             ("Cafeteria Central", 16, 38, "caf1"),
-            ("Amazon Brasil", 60, 240, "ama1"),
-            ("iFood *Mercado", 65, 160, "ifo2"),
-            ("Uber *Trip", 22, 52, "ube2"),
+            ("Marketplace *Pedido", 60, 240, "ama1"),
+            ("Delivery *Mercado", 65, 160, "ifo2"),
+            ("Aplicativo de transporte", 22, 52, "ube2"),
             ("Papelaria Central", 28, 85, "pap1"),
         };
 
@@ -183,9 +183,9 @@ public sealed class FakeProvider(TimeProvider timeProvider, int seed = 2026) : I
             var daysInMonth = DateTime.DaysInMonth(month.Year, month.Month);
 
             // Assinaturas fixas
-            AddIfNotFuture(list, today, CreditAccountId, month, 3, "Netflix.com", 44.90m, "DEBIT", null, "nflx");
-            AddIfNotFuture(list, today, CreditAccountId, month, 6, "Spotify Brasil", 21.90m, "DEBIT", null, "spot");
-            AddIfNotFuture(list, today, CreditAccountId, month, 9, "Apple iCloud", 14.90m, "DEBIT", null, "icld");
+            AddIfNotFuture(list, today, CreditAccountId, month, 3, "Assinatura Streaming", 44.90m, "DEBIT", null, "nflx");
+            AddIfNotFuture(list, today, CreditAccountId, month, 6, "Assinatura Música", 21.90m, "DEBIT", null, "spot");
+            AddIfNotFuture(list, today, CreditAccountId, month, 9, "Assinatura Nuvem", 14.90m, "DEBIT", null, "icld");
 
             // Compras variáveis determinísticas ao longo do mês
             for (var i = 0; i < variablePurchases.Length; i++)

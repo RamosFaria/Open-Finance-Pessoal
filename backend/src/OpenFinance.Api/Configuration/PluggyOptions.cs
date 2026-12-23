@@ -2,8 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace OpenFinance.Api.Configuration;
 
-// Configuração da Pluggy. ClientId, ClientSecret e ItemIds vêm de user-secrets
-// ou variáveis de ambiente (Pluggy__ClientId, Pluggy__ClientSecret, Pluggy__ItemIds__0...).
+// Configuração da Pluggy. ClientId, ClientSecret e ItemIds vêm do .env
+// (CLIENT_ID, CLIENT_SECRET, ITEM_IDS) ou das chaves ASP.NET equivalentes.
 public sealed class PluggyOptions
 {
     public const string SectionName = "Pluggy";
@@ -18,6 +18,6 @@ public sealed class PluggyOptions
     [Required(AllowEmptyStrings = false)]
     public string ClientSecret { get; init; } = "";
 
-    // IDs das conexões (itens) criadas no Meu Pluggy. A API não lista itens nesse plano.
+    // IDs das conexões. No acesso pessoal a API não lista os itens: cada pessoa informa os próprios itemIds.
     public List<string> ItemIds { get; init; } = [];
 }

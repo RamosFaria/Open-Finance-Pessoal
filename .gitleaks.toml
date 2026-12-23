@@ -1,0 +1,18 @@
+title = "Open Finance Pessoal"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders, fixtures de teste e identificadores que não são segredos"
+paths = [
+  '''(.*?)(png|jpg|jpeg|gif|webp|svg)$''',
+  '''web/package-lock\.json''',
+]
+regexes = [
+  '''client-secret-teste''',
+  '''<seu client(Id|Secret)>''',
+  '''<client id>''',
+  '''CLIENT_SECRET=$''',
+  '''CLIENT_ID=$''',
+]

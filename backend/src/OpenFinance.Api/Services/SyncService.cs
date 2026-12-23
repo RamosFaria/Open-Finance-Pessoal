@@ -17,7 +17,7 @@ public sealed class SyncService(
     ILogger<SyncService> logger)
 {
     private const string ExpiredConsentHint =
-        "Renove a autorização do MeuPluggy no Dashboard (Demo -> Connect Account -> MeuPluggy) e atualize o itemId se ele mudar.";
+        "Renove a autorização no Passport/Meu Pluggy ou, no fluxo do Dashboard, em Demo -> Connect Account -> MeuPluggy. Confira o itemId depois de renovar: ele pode mudar. Veja docs/consentimento.md.";
 
     public async Task<SyncResult> SyncAllAsync(CancellationToken ct = default)
     {
@@ -280,7 +280,7 @@ public sealed class SyncService(
 
         if (emptyAccounts)
         {
-            return $"Nenhuma conta retornada pelo provedor. No MeuPluggy, leituras vazias costumam indicar consentimento expirado (duração de 1 ano). {ExpiredConsentHint}";
+            return $"Nenhuma conta retornada pelo provedor. Leituras vazias costumam indicar consentimento expirado. {ExpiredConsentHint}";
         }
 
         if (emptyRead)

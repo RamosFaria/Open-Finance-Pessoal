@@ -12,14 +12,14 @@ namespace OpenFinance.Api.Tests;
 public class FakeProviderTests
 {
     [Fact]
-    public void DataProviderSelection_DefaultsToFakeWithoutCredentials_AndPluggyWithCredentials()
+    public void DataProviderSelection_DefaultsToFake_EvenWhenCredentialsExist()
     {
         var empty = new PluggyOptions();
         var filled = new PluggyOptions { ClientId = "id", ClientSecret = "secret" };
 
         Assert.Equal(DataProviderMode.Fake, DataProviderSelection.Resolve(null, empty));
         Assert.Equal(DataProviderMode.Fake, DataProviderSelection.Resolve("", empty));
-        Assert.Equal(DataProviderMode.Pluggy, DataProviderSelection.Resolve(null, filled));
+        Assert.Equal(DataProviderMode.Fake, DataProviderSelection.Resolve(null, filled));
         Assert.Equal(DataProviderMode.Fake, DataProviderSelection.Resolve("Fake", filled));
         Assert.Equal(DataProviderMode.Pluggy, DataProviderSelection.Resolve("Pluggy", empty));
         Assert.Throws<InvalidOperationException>(() => DataProviderSelection.Resolve("Outro", empty));
@@ -123,13 +123,13 @@ public class FakeProviderTests
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
-            var candidate = Path.Combine(dir.FullName, "src", "OpenFinance.Api", "categories.json");
+            var candidate = Path.Combine(dir.FullName, "config", "categories.json");
             if (File.Exists(candidate))
             {
                 return candidate;
             }
         }
 
-        throw new FileNotFoundException("categories.json não encontrado acima do diretório de testes.");
+        throw new FileNotFoundException("config/categories.json não encontrado acima do diretório de testes.");
     }
 }

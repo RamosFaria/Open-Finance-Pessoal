@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
+using OpenFinance.Api.Configuration;
 
 namespace OpenFinance.Api.Data;
 
@@ -9,7 +11,16 @@ public sealed class OpenFinanceDbContextFactory : IDesignTimeDbContextFactory<Op
 {
     public OpenFinanceDbContext CreateDbContext(string[] args)
     {
-        var connectionString = DatabasePath.ConnectionString(DatabasePath.FindProjectDirectory());
+        LocalConfiguration.ApplyToEnvironment();
+
+        var configuration = new ConfigurationBuilder()
+            .AddEnvironmentVariables()
+            .Build();
+
+        var connectionString = DatabasePath.ResolveConnectionString(
+            configuration,
+            DatabasePath.FindProjectDirectory(),
+            demo: true);
 
         var options = new DbContextOptionsBuilder<OpenFinanceDbContext>()
             .UseSqlite(connectionString)

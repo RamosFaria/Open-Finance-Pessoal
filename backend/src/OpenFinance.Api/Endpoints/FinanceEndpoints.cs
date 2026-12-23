@@ -115,7 +115,7 @@ public static class FinanceEndpoints
             return Results.Ok(await query.GetMonthlyTrendAsync(monthStart, months ?? 6, ct));
         });
 
-        // Categorias configuradas em categories.json (para montar filtros no app).
+        // Categorias configuradas em config/categories.json (para montar filtros no app).
         api.MapGet("/categories", async (ICategoryRulesProvider provider, CancellationToken ct) =>
         {
             var rules = await provider.GetAsync(ct);

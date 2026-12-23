@@ -8,6 +8,7 @@ RUN dotnet restore backend/src/OpenFinance.Api/OpenFinance.Api.csproj
 
 COPY backend/src/OpenFinance.ServiceDefaults/ backend/src/OpenFinance.ServiceDefaults/
 COPY backend/src/OpenFinance.Api/ backend/src/OpenFinance.Api/
+COPY config/categories.json /src/config/categories.json
 
 RUN dotnet publish backend/src/OpenFinance.Api/OpenFinance.Api.csproj \
     -c Release \
@@ -19,14 +20,17 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
 # Pasta gravável para o banco SQLite (montada como volume no docker-compose.yml)
-RUN mkdir -p /data && chown $APP_UID:$APP_UID /data
+RUN mkdir -p /data /config && chown $APP_UID:$APP_UID /data /config
 
 COPY --from=build --chown=$APP_UID:$APP_UID /app/publish ./
+COPY --from=build --chown=$APP_UID:$APP_UID /src/config/categories.json /config/categories.json
 
 USER $APP_UID
 
 ENV DOTNET_RUNNING_IN_CONTAINER=true \
-    ASPNETCORE_ENVIRONMENT=Production
+    ASPNETCORE_ENVIRONMENT=Production \
+    CATEGORIES_PATH=/config/categories.json \
+    DATA_DIR=/data
 
 EXPOSE 5106
 

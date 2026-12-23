@@ -1,8 +1,15 @@
+using OpenFinance.Api.Configuration;
+
+LocalConfiguration.ApplyToEnvironment();
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 // Por padrão sobe em modo Fake (demo offline, sem precisar de credenciais).
-// Para usar a Pluggy real pelo AppHost, defina DataProvider=Pluggy e configure os segredos no user-secrets do AppHost.
-var dataProvider = builder.Configuration["DataProvider"];
+// Para usar a Pluggy, defina DATA_PROVIDER=Pluggy no .env da raiz do repositório.
+var dataProvider = builder.Configuration["DATA_PROVIDER"]
+    ?? builder.Configuration["DataProvider"]
+    ?? "Fake";
+
 if (string.IsNullOrWhiteSpace(dataProvider))
 {
     dataProvider = "Fake";
@@ -18,26 +25,45 @@ var api = builder.AddDotnetProject("api", "../OpenFinance.Api/OpenFinance.Api.cs
         endpoint.TargetPort = 5106;
         endpoint.IsProxied = false;
     })
+    .WithEnvironment("DATA_PROVIDER", dataProvider)
     .WithEnvironment("DataProvider", dataProvider);
+
+var categoriesPath = builder.Configuration["CATEGORIES_PATH"]
+    ?? builder.Configuration["CategoriesPath"];
+if (!string.IsNullOrWhiteSpace(categoriesPath))
+{
+    api.WithEnvironment("CATEGORIES_PATH", categoriesPath);
+}
+
+var dataDir = builder.Configuration["DATA_DIR"] ?? builder.Configuration["DataDir"];
+if (!string.IsNullOrWhiteSpace(dataDir))
+{
+    api.WithEnvironment("DATA_DIR", dataDir);
+}
+
+var sqlitePath = builder.Configuration["SQLITE_PATH"] ?? builder.Configuration["SqlitePath"];
+if (!string.IsNullOrWhiteSpace(sqlitePath))
+{
+    api.WithEnvironment("SQLITE_PATH", sqlitePath);
+}
 
 if (string.Equals(dataProvider, "Pluggy", StringComparison.OrdinalIgnoreCase))
 {
-    // Segredos lidos de user-secrets / variáveis de ambiente do AppHost (Parameters:pluggy-client-id e Parameters:pluggy-client-secret).
-    var pluggyClientId = builder.AddParameter("pluggy-client-id", secret: true);
-    var pluggyClientSecret = builder.AddParameter("pluggy-client-secret", secret: true);
+    var clientId = builder.Configuration["CLIENT_ID"] ?? builder.Configuration["Pluggy:ClientId"] ?? "";
+    var clientSecret = builder.Configuration["CLIENT_SECRET"] ?? builder.Configuration["Pluggy:ClientSecret"] ?? "";
+    var itemIds = LocalConfiguration.ParseItemIds(
+        builder.Configuration["ITEM_IDS"]
+        ?? string.Join(',', builder.Configuration.GetSection("Pluggy:ItemIds").GetChildren().Select(c => c.Value)));
 
-    api.WithEnvironment("Pluggy__ClientId", pluggyClientId)
-       .WithEnvironment("Pluggy__ClientSecret", pluggyClientSecret);
+    api.WithEnvironment("CLIENT_ID", clientId)
+       .WithEnvironment("CLIENT_SECRET", clientSecret)
+       .WithEnvironment("Pluggy__ClientId", clientId)
+       .WithEnvironment("Pluggy__ClientSecret", clientSecret)
+       .WithEnvironment("ITEM_IDS", string.Join(',', itemIds));
 
-    var itemIds = builder.Configuration
-        .GetSection("Pluggy:ItemIds")
-        .GetChildren()
-        .Select(c => c.Value)
-        .Where(v => !string.IsNullOrWhiteSpace(v))
-        .ToArray();
-    for (var i = 0; i < itemIds.Length; i++)
+    for (var i = 0; i < itemIds.Count; i++)
     {
-        api.WithEnvironment($"Pluggy__ItemIds__{i}", itemIds[i]!);
+        api.WithEnvironment($"Pluggy__ItemIds__{i}", itemIds[i]);
     }
 }
 

@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\OpenFinance.Api\Configuration\LocalConfiguration.cs" Link="Configuration\LocalConfiguration.cs" />
+    <Compile Include="..\OpenFinance.Api\Configuration\LocalPaths.cs" Link="Configuration\LocalPaths.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
     <PackageReference Include="Aspire.Hosting.JavaScript" Version="17.0.1" />
