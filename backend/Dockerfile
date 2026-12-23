@@ -16,7 +16,7 @@ RUN dotnet publish backend/src/OpenFinance.Api/OpenFinance.Api.csproj \
     --no-restore
 
 # Stage 2: imagem final enxuta de runtime, executando como usuário não-root ($APP_UID)
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 
 # Pasta gravável para o banco SQLite (montada como volume no docker-compose.yml)
